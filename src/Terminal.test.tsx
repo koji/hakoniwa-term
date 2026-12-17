@@ -78,6 +78,20 @@ describe("Terminal - rendering", () => {
     );
   });
 
+  it("renders icons at 16px without relying on Tailwind utility classes", () => {
+    const { container } = render(
+      <Terminal commands={noopCommands} onClose={() => {}} />,
+    );
+    const icons = container.querySelectorAll("svg");
+    expect(icons).toHaveLength(3);
+    for (const icon of icons) {
+      expect(icon).toHaveAttribute("width", "16");
+      expect(icon).toHaveAttribute("height", "16");
+      expect(icon).not.toHaveClass("w-4");
+      expect(icon).not.toHaveClass("h-4");
+    }
+  });
+
   it("renders headerRightActions inside the title bar", () => {
     render(
       <Terminal
