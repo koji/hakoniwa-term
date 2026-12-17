@@ -226,7 +226,7 @@ export default function Terminal({
       return;
     }
 
-    if (commands && commands[primaryCmd]) {
+    if (commands && Object.hasOwn(commands, primaryCmd)) {
       setIsSystemLocked(true);
       try {
         const generator = commands[primaryCmd](args);

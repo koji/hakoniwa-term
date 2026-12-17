@@ -136,6 +136,25 @@ describe("Terminal - command handling", () => {
     ).toBeInTheDocument();
   });
 
+  it("does not dispatch inherited Object.prototype properties as commands", async () => {
+    const formatter = vi.fn((cmd: string) => `[ERR] "${cmd}" is unknown`);
+    render(<Terminal commands={{}} commandNotFoundFormatter={formatter} />);
+
+    await typeAndRun("constructor");
+    expect(formatter).toHaveBeenCalledWith("constructor");
+    expect(
+      await screen.findByText('[ERR] "constructor" is unknown'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Execution error:/)).not.toBeInTheDocument();
+
+    await typeAndRun("__proto__");
+    expect(formatter).toHaveBeenCalledWith("__proto__");
+    expect(
+      await screen.findByText('[ERR] "__proto__" is unknown'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Execution error:/)).not.toBeInTheDocument();
+  });
+
   it("clears history when the built-in clear command runs", async () => {
     render(
       <Terminal
