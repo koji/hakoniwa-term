@@ -122,6 +122,9 @@ const getLogClass = (type: CommandLog["type"]) => {
   return styles.logOutput;
 };
 
+const formatProgressStatus = (percent: number | null, text: string) =>
+  percent === null ? "" : `${text ? `${text} ` : "Progress "}${percent}%`;
+
 export interface TerminalProps {
   promptString?: string;
   placeholder?: string;
@@ -294,14 +297,41 @@ export default function Terminal({
       </div>
 
       <div ref={containerRef} className={styles.contentBox}>
-        {history.map(({ id, log }) => (
-          <div key={id} className={`${styles.logRow} ${getLogClass(log.type)}`}>
-            {log.text}
-          </div>
-        ))}
+        <div
+          role="log"
+          aria-live="polite"
+          aria-label="Terminal output"
+          aria-relevant="additions"
+        >
+          {history.map(({ id, log }) => (
+            <div
+              key={id}
+              className={`${styles.logRow} ${getLogClass(log.type)}`}
+            >
+              {log.text}
+            </div>
+          ))}
+        </div>
+
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className={styles.visuallyHidden}
+        >
+          {formatProgressStatus(syncProgress, progressText)}
+        </div>
 
         {syncProgress !== null && (
-          <div className={styles.progressBarContainer}>
+          <div
+            className={styles.progressBarContainer}
+            role="progressbar"
+            aria-label="Command progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={syncProgress}
+            aria-valuetext={formatProgressStatus(syncProgress, progressText)}
+          >
             <div className={styles.progressHeader}>
               <span>{progressText}</span>
               <span>{syncProgress}%</span>
@@ -324,6 +354,7 @@ export default function Terminal({
             onChange={(e) => setInput(e.target.value)}
             disabled={isSystemLocked}
             placeholder={isSystemLocked ? systemLockedText : placeholder}
+            aria-label="Terminal command input"
             className={styles.inputField}
             autoComplete="off"
             autoCorrect="off"
