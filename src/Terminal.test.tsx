@@ -136,6 +136,31 @@ describe("Terminal - command handling", () => {
     ).toBeInTheDocument();
   });
 
+  it("dispatches commands with uppercase keys using exact case", async () => {
+    const Uppercase: CommandAction = async function* () {
+      yield { type: "log", log: { type: "output", text: "uppercase ok" } };
+    };
+    render(<Terminal commands={{ Uppercase }} />);
+    await typeAndRun("Uppercase");
+    expect(await screen.findByText("uppercase ok")).toBeInTheDocument();
+  });
+
+  it("does not lowercase the command name before lookup", async () => {
+    const formatter = vi.fn((cmd: string) => `[ERR] "${cmd}" is unknown`);
+    const Uppercase: CommandAction = async function* () {
+      yield { type: "log", log: { type: "output", text: "should not run" } };
+    };
+    render(
+      <Terminal
+        commands={{ Uppercase }}
+        commandNotFoundFormatter={formatter}
+      />,
+    );
+    await typeAndRun("uppercase");
+    expect(formatter).toHaveBeenCalledWith("uppercase");
+    expect(screen.queryByText("should not run")).not.toBeInTheDocument();
+  });
+
   it("clears history when the built-in clear command runs", async () => {
     render(
       <Terminal

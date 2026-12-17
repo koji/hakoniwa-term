@@ -219,7 +219,7 @@ export default function Terminal({
     setInput("");
 
     const args = trimmedInput.split(" ");
-    const primaryCmd = args[0].toLowerCase();
+    const primaryCmd = args[0];
 
     if (primaryCmd === "clear") {
       setHistory([]);
