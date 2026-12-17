@@ -121,6 +121,21 @@ describe("Terminal - accessibility", () => {
     await user.click(root);
     expect(screen.getByRole("textbox")).toHaveFocus();
   });
+
+  it("exposes history as a live log and names the command input", () => {
+    render(
+      <Terminal
+        commands={{}}
+        initialHistory={[{ type: "output", text: "hello" }]}
+      />,
+    );
+    const log = screen.getByRole("log", { name: "Terminal output" });
+    expect(log).toHaveAttribute("aria-live", "polite");
+    expect(screen.getByText("hello")).toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", { name: "Terminal command input" }),
+    ).toBeInTheDocument();
+  });
 });
 
 describe("Terminal - command handling", () => {
@@ -243,12 +258,18 @@ describe("Terminal - command handling", () => {
 
     expect(await screen.findByText("Uploading...")).toBeInTheDocument();
     expect(screen.getByText("42%")).toBeInTheDocument();
+    const progressbar = screen.getByRole("progressbar", {
+      name: "Command progress",
+    });
+    expect(progressbar).toHaveAttribute("aria-valuenow", "42");
+    expect(progressbar).toHaveAttribute("aria-valuetext", "Uploading...");
 
     resume();
     expect(await screen.findByText("upload complete")).toBeInTheDocument();
     // 完了後はプログレスバーが消える
     await waitFor(() => {
       expect(screen.queryByText("42%")).not.toBeInTheDocument();
+      expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
     });
   });
 });
