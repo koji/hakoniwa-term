@@ -219,7 +219,7 @@ export default function Terminal({
     setInput("");
 
     const args = trimmedInput.split(" ");
-    const primaryCmd = args[0].toLowerCase();
+    const primaryCmd = args[0];
 
     if (primaryCmd === "clear") {
       setHistory([]);
@@ -273,10 +273,7 @@ export default function Terminal({
     <div ref={rootRef} className={styles.terminalRoot} style={dynamicStyles}>
       <div className={styles.titleBar}>
         <div className={styles.titleLeft}>
-          <TerminalIcon
-            className="w-4 h-4"
-            style={{ color: "var(--terminal-prompt)" }}
-          />
+          <TerminalIcon size={16} style={{ color: "var(--terminal-prompt)" }} />
           <span className={styles.titleText}>{title}</span>
         </div>
         <div className={styles.titleRight}>
@@ -290,7 +287,7 @@ export default function Terminal({
               className={styles.closeButton}
               aria-label="Close terminal"
             >
-              <X className="w-4 h-4" />
+              <X size={16} />
             </button>
           )}
         </div>
@@ -338,7 +335,7 @@ export default function Terminal({
             className={styles.submitButton}
             aria-label="Run command"
           >
-            <CornerDownLeft className="w-4 h-4" />
+            <CornerDownLeft size={16} />
           </button>
         </form>
       </div>

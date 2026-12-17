@@ -78,6 +78,20 @@ describe("Terminal - rendering", () => {
     );
   });
 
+  it("renders icons at 16px without relying on Tailwind utility classes", () => {
+    const { container } = render(
+      <Terminal commands={noopCommands} onClose={() => {}} />,
+    );
+    const icons = container.querySelectorAll("svg");
+    expect(icons).toHaveLength(3);
+    for (const icon of icons) {
+      expect(icon).toHaveAttribute("width", "16");
+      expect(icon).toHaveAttribute("height", "16");
+      expect(icon).not.toHaveClass("w-4");
+      expect(icon).not.toHaveClass("h-4");
+    }
+  });
+
   it("renders headerRightActions inside the title bar", () => {
     render(
       <Terminal
@@ -153,6 +167,31 @@ describe("Terminal - command handling", () => {
       await screen.findByText('[ERR] "__proto__" is unknown'),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Execution error:/)).not.toBeInTheDocument();
+  });
+
+  it("dispatches commands with uppercase keys using exact case", async () => {
+    const Uppercase: CommandAction = async function* () {
+      yield { type: "log", log: { type: "output", text: "uppercase ok" } };
+    };
+    render(<Terminal commands={{ Uppercase }} />);
+    await typeAndRun("Uppercase");
+    expect(await screen.findByText("uppercase ok")).toBeInTheDocument();
+  });
+
+  it("does not lowercase the command name before lookup", async () => {
+    const formatter = vi.fn((cmd: string) => `[ERR] "${cmd}" is unknown`);
+    const Uppercase: CommandAction = async function* () {
+      yield { type: "log", log: { type: "output", text: "should not run" } };
+    };
+    render(
+      <Terminal
+        commands={{ Uppercase }}
+        commandNotFoundFormatter={formatter}
+      />,
+    );
+    await typeAndRun("uppercase");
+    expect(formatter).toHaveBeenCalledWith("uppercase");
+    expect(screen.queryByText("should not run")).not.toBeInTheDocument();
   });
 
   it("clears history when the built-in clear command runs", async () => {
