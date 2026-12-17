@@ -194,6 +194,15 @@ describe("Terminal - command handling", () => {
     expect(screen.queryByText("should not run")).not.toBeInTheDocument();
   });
 
+  it("splits arguments on repeated spaces and tabs", async () => {
+    const echo: CommandAction = async function* (args) {
+      yield { type: "log", log: { type: "output", text: args.join("|") } };
+    };
+    render(<Terminal commands={{ echo }} />);
+    await typeAndRun("echo   one\ttwo");
+    expect(await screen.findByText("echo|one|two")).toBeInTheDocument();
+  });
+
   it("clears history when the built-in clear command runs", async () => {
     render(
       <Terminal
