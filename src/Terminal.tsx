@@ -122,6 +122,9 @@ const getLogClass = (type: CommandLog["type"]) => {
   return styles.logOutput;
 };
 
+const formatProgressStatus = (percent: number | null, text: string) =>
+  percent === null ? "" : `${text ? `${text} ` : "Progress "}${percent}%`;
+
 export interface TerminalProps {
   promptString?: string;
   placeholder?: string;
@@ -310,6 +313,15 @@ export default function Terminal({
           ))}
         </div>
 
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className={styles.visuallyHidden}
+        >
+          {formatProgressStatus(syncProgress, progressText)}
+        </div>
+
         {syncProgress !== null && (
           <div
             className={styles.progressBarContainer}
@@ -318,7 +330,7 @@ export default function Terminal({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={syncProgress}
-            aria-valuetext={progressText || `${syncProgress}%`}
+            aria-valuetext={formatProgressStatus(syncProgress, progressText)}
           >
             <div className={styles.progressHeader}>
               <span>{progressText}</span>

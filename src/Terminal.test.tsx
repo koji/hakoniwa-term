@@ -262,7 +262,10 @@ describe("Terminal - command handling", () => {
       name: "Command progress",
     });
     expect(progressbar).toHaveAttribute("aria-valuenow", "42");
-    expect(progressbar).toHaveAttribute("aria-valuetext", "Uploading...");
+    expect(progressbar).toHaveAttribute("aria-valuetext", "Uploading... 42%");
+    const status = screen.getByRole("status");
+    expect(status).toHaveAttribute("aria-live", "polite");
+    expect(status).toHaveTextContent("Uploading... 42%");
 
     resume();
     expect(await screen.findByText("upload complete")).toBeInTheDocument();
@@ -270,6 +273,32 @@ describe("Terminal - command handling", () => {
     await waitFor(() => {
       expect(screen.queryByText("42%")).not.toBeInTheDocument();
       expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    });
+  });
+
+  it("announces percentage when progress has no text", async () => {
+    let resume!: () => void;
+    const gated = new Promise<void>((resolve) => {
+      resume = resolve;
+    });
+    const deploy: CommandAction = async function* () {
+      yield { type: "progress", percent: 15 };
+      await gated;
+    };
+    render(<Terminal commands={{ deploy }} />);
+    await typeAndRun("deploy");
+
+    expect(screen.getByRole("progressbar")).toHaveAttribute(
+      "aria-valuetext",
+      "Progress 15%",
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Progress 15%");
+
+    resume();
+    await waitFor(() => {
+      expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
     });
   });
 });
