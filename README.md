@@ -286,4 +286,4 @@ export const TERMINAL_PRESETS: Record<TerminalPreset, TerminalTheme>;
 
 ## 📜 License
 
-[MIT](https://www.google.com/search?q=LICENSE) © [koji](https://github.com/koji)
+[MIT](LICENSE) © [koji](https://github.com/koji)
