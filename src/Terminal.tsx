@@ -218,7 +218,7 @@ export default function Terminal({
     ]);
     setInput("");
 
-    const args = trimmedInput.split(" ");
+    const args = trimmedInput.split(/\s+/);
     const primaryCmd = args[0];
 
     if (primaryCmd === "clear") {
