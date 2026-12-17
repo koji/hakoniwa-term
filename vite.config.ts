@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     dts({
       insertTypesEntry: true,
-      rollupTypes: true, // すべての型定義を1つのファイルに統合
+      exclude: ["src/**/*.test.tsx", "src/test/**"],
     }),
   ],
   build: {
