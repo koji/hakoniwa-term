@@ -95,7 +95,7 @@ export default function App() {
   return (
     <div style={{ padding: "2rem", height: "100vh", background: "#020204" }}>
       <Terminal
-        commands="{commands}"
+        commands={commands}
         placeholder="Type 'hello [name]' or 'system'..."
         preset="dracula"
         promptString="user@hakoniwa:~$ "
