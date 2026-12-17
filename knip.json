@@ -1,9 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "src/index.ts",
-    "example/*/src/main.tsx",
-    "example/*/vite.config.ts"
-  ],
+  "ignoreDependencies": ["@typescript/typescript6"],
+  "entry": ["example/*/src/main.tsx", "example/*/vite.config.ts"],
   "project": ["src/**/*.{ts,tsx}", "example/*/**/*.{ts,tsx}"]
 }
